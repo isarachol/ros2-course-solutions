@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="smb">
+
+	<!-- Task: Include all the nessesary xacro parts for our robot -->
+	<xacro:include filename="$(find smb_description)/urdf/smb_utils.urdf.xacro" />
+	<xacro:include filename="$(find smb_description)/urdf/smb_properties.urdf.xacro" />
+	<xacro:include filename="$(find smb_description)/urdf/gps.urdf.xacro" />
+	<xacro:include filename="$(find smb_description)/urdf/robot_gz_diff_drive_plugin.urdf.xacro" />
+
+	<xacro:macro name="chassis">
+
+		<link name="${base_link_name}">
+			<collision>
+				<origin xyz="0 0 0" rpy="0 0 0" />
+				<geometry>
+					<box size="${chassisLength} ${chassisWidth} ${chassisHeight}" />
+				</geometry>
+			</collision>
+			<visual>
+				<origin xyz="0 0 0" rpy="0 0 0" />
+				<geometry>
+					<box size="${chassisLength} ${chassisWidth} ${chassisHeight}" />
+				</geometry>
+				<material name="base_material">
+					<color rgba="0.8 0.0 0.1 1.0" />
+				</material>
+			</visual>
+		</link>
+
+		<gazebo reference="${base_link_name}">
+			<material>Gazebo/Red</material>
+		</gazebo>
+
+		<!-- Fixed joint to add dummy inertia link -->
+		<joint name="base_to_base_inertia" type="fixed">
+			<parent link="${base_link_name}" />
+			<child link="base_inertia" />
+			<origin xyz="0 0 0" rpy="0 0 0" />
+		</joint>
+
+		<!-- Dummy inertia link, because KDL cannot have inertia on the base link -->
+		<link name="base_inertia">
+			<inertial>
+				<origin xyz="0 0 0" rpy="0 0 0" />
+				<mass value="${chassisMass}" />
+				<xacro:box_inertia m="${chassisMass}" x="${chassisLength}" y="${chassisWidth}" z="${chassisHeight}" />
+			</inertial>
+		</link>
+
+	</xacro:macro>
+
+	<xacro:macro name="wheel" params="prefix xyz">
+		
+		<joint name="${prefix}_WHEEL_JOINT" type="continuous">
+			<parent link="base_inertia" />
+			<child link="${prefix}_WHEEL" />
+			<origin xyz="${xyz}" rpy="1.5708 0 0" />
+			<axis xyz="0 0 1"/>
+		</joint>
+
+		<link name="${prefix}_WHEEL">
+			<collision>
+				<origin xyz="0 0 0" rpy="0 0 0" />
+				<geometry>
+					<cylinder length="${wheelWidth}" radius="${wheelRadius}" />
+				</geometry>
+			</collision>
+			<visual>
+				<origin xyz="0 0 0" rpy="${-pi/2} 0 0" />
+				<geometry>
+					<!-- <cylinder length="${wheelWidth}" radius="${wheelRadius}" /> -->
+					 <mesh filename="package://smb_description/urdf/meshes/wheel.dae" scale="1.0 1.0 1.0"/>
+				</geometry>
+				<material name="grey"/>
+			</visual>
+			<inertial>
+				<origin xyz="0 0 0" rpy="0 0 0" />
+				<mass value="${wheelMass}" />
+				<xacro:cylinder_inertia m="${wheelMass}" r="${wheelRadius}" h="${wheelWidth}" />
+			</inertial>
+		</link>
+		
+		<gazebo reference="${prefix}_WHEEL">
+			<material>Gazebo/Black</material>
+		</gazebo>
+
+	</xacro:macro>
+
+	<xacro:chassis />
+	<!-- LF, RF, LH, RH -->
+	<xacro:wheel prefix="LF" xyz="${frontWheelX} ${-(chassisWidth/2 + wheelClearance + wheelWidth/2)} 0" /> 
+	<xacro:wheel prefix="RF" xyz="${frontWheelX} ${(chassisWidth/2 + wheelClearance + wheelWidth/2)}  0" /> 
+	<xacro:wheel prefix="LH" xyz="${backWheelX}  ${-(chassisWidth/2 + wheelClearance + wheelWidth/2)} 0" /> 
+	<xacro:wheel prefix="RH" xyz="${backWheelX}  ${(chassisWidth/2 + wheelClearance + wheelWidth/2)}  0" /> 
+
+	<xacro:gps x="0" y="0" z="${chassisHeight/2}" parent="${base_link_name}" />
+	<xacro:robot_gz_diff_drive_plugin />
+</robot>

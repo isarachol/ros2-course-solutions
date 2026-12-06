@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="gps">
+
+  <!-- Don't change this file -->
+
+  <xacro:macro name="gps" params="x y z parent">
+    <joint name="base_to_gps_base" type="fixed">
+      <origin xyz="${x} ${y} ${z+0.025}" />
+      <parent link="${parent}" />
+      <child link="gps_base" />
+    </joint>
+    <link name="gps_base">
+      <visual>
+        <origin xyz="0.0 0.0 0.0" />
+        <geometry>
+          <box size="0.05 0.05 0.05" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0.0 0.0 0.0" />
+        <geometry>
+          <box size="0.05 0.05 0.05" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+        <mass value="2" />
+        <xacro:box_inertia m="2" x="0.05" y="0.05" z="0.05" />
+      </inertial>
+    </link>
+
+    <gazebo reference="gps_base">
+      <material>Gazebo/Gray</material>
+    </gazebo>
+
+    <joint name="gps_joint" type="fixed">
+      <origin xyz="0.0 0.0 0.025" />
+      <parent link="gps_base" />
+      <child link="gps_link" />
+    </joint>
+    <link name="gps_link">
+      <visual>
+        <origin xyz="0.0 0.0 0.15" rpy="0.0 0.0 0.0" />
+        <geometry>
+          <cylinder radius="0.02" length="0.3" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0.0 0.0 0.15" rpy="0.0 0.0 0.0" />
+        <geometry>
+          <cylinder radius="0.02" length="0.3" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0.0 0.0 0.15" />
+        <mass value="0.25" />
+        <xacro:cylinder_inertia m="0.25" r="0.02" h="0.3" />
+      </inertial>
+    </link>
+
+    <gazebo reference="gps_link">
+      <material>Gazebo/Gray</material>
+    </gazebo>
+
+    <!-- Normally gazebo optimizes fixed joints by combining them to parent link -->
+    <gazebo reference="gps_joint">
+      <disableFixedJointLumping>true</disableFixedJointLumping>
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+
+    <link name="sensor_link">
+      <visual>
+        <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+        <geometry>
+          <sphere radius="0.05" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+        <geometry>
+          <sphere radius="0.05" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+        <mass value="0.1" />
+        <xacro:sphere_inertia r="0.05" m="0.1" />
+      </inertial>
+    </link>
+
+    <gazebo reference="sensor_link">
+      <material>Gazebo/Red</material>
+    </gazebo>
+
+    <joint name="sensor_joint" type="fixed">
+      <origin xyz="0.0 0.0 0.3" />
+      <parent link="gps_link" />
+      <child link="sensor_link" />
+    </joint>
+
+    <gazebo reference="sensor_joint">
+      <disableFixedJointLumping>true</disableFixedJointLumping>
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+
+    <gazebo>
+      <plugin
+        filename="gz-sim-odometry-publisher-system"
+        name="gz::sim::systems::OdometryPublisher">
+        <robot_base_frame>BASE</robot_base_frame>
+        <odom_publish_frequency>100.0</odom_publish_frequency>
+        <odom_topic>/pose_gt</odom_topic>
+        <dimensions>3</dimensions>
+        <xyz_offset>0 0 0.1485</xyz_offset> <!-- gps_to_base -->
+      </plugin>
+    </gazebo>
+
+  </xacro:macro>
+</robot>

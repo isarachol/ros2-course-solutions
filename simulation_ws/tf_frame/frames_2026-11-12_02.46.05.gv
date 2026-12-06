@@ -1,0 +1,15 @@
+digraph G {
+"base_inertia" -> "LF_WHEEL"[label=" Broadcaster: default_authority\nAverage rate: 20.208\nBuffer length: 4.8\nMost recent transform: 219.5\nOldest transform: 214.7\n"];
+"BASE" -> "base_inertia"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_inertia" -> "LH_WHEEL"[label=" Broadcaster: default_authority\nAverage rate: 20.208\nBuffer length: 4.8\nMost recent transform: 219.5\nOldest transform: 214.7\n"];
+"base_inertia" -> "RF_WHEEL"[label=" Broadcaster: default_authority\nAverage rate: 20.208\nBuffer length: 4.8\nMost recent transform: 219.5\nOldest transform: 214.7\n"];
+"base_inertia" -> "RH_WHEEL"[label=" Broadcaster: default_authority\nAverage rate: 20.208\nBuffer length: 4.8\nMost recent transform: 219.5\nOldest transform: 214.7\n"];
+"smb/odom" -> "BASE"[label=" Broadcaster: default_authority\nAverage rate: 100.0\nBuffer length: 4.83\nMost recent transform: 219.53\nOldest transform: 214.7\n"];
+"BASE" -> "gps_base"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"gps_base" -> "gps_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"gps_link" -> "sensor_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1794451565.299429"[ shape=plaintext ] ;
+}->"smb/odom";
+}
